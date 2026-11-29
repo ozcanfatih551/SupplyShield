@@ -1,0 +1,6 @@
+streamlit==1.67.0
+pandas==2.2
+numpy==1.26
+pyarrow==23.0.1
+requests==2.34.2
+pydeck==0.9.3

@@ -1,0 +1,7 @@
+supplier_id,supplier_name,commodity,region,latitude,longitude,procurement_share_pct,lead_time_days,capacity_index,substitutability_score,climate_score,concentration_score,lead_time_score,substitution_difficulty_score,data_status
+SYN-001,Synthetic Supplier A,Potato,Central Anatolia,39.75,37.02,35,4,80,35,65,80,25,65,SYNTHETIC
+SYN-002,Synthetic Supplier B,Potato,Marmara,40.20,28.90,20,3,70,75,35,45,20,25,SYNTHETIC
+SYN-003,Synthetic Supplier C,Lettuce,Aegean,38.42,27.14,30,2,75,60,40,65,15,40,SYNTHETIC
+SYN-004,Synthetic Supplier D,Lettuce,Mediterranean,36.90,30.70,25,3,65,70,45,50,20,30,SYNTHETIC
+SYN-005,Synthetic Supplier E,Flour,Central Anatolia,39.93,32.85,40,5,90,30,60,85,35,70,SYNTHETIC
+SYN-006,Synthetic Supplier F,Flour,Thrace,41.02,27.51,15,4,55,65,30,35,25,35,SYNTHETIC
