@@ -27,3 +27,14 @@ def test_scenario_page_runs_simulation_without_external_data():
         "Observed supplier concentration" in header.value for header in app.subheader
     )
     assert app.dataframe
+
+
+def test_unrecorded_demand_is_not_reported_as_a_shortfall():
+    entrypoint = Path(__file__).resolve().parents[1] / "app.py"
+    app = AppTest.from_file(entrypoint).run()
+    app.switch_page("supplyshield/pages/scenario.py").run()
+    app.button[0].click().run()
+    metrics = {item.label: item.value for item in app.metric}
+    assert metrics["Baseline shortfall"] == "0.0"
+    assert any("45.0 units" in item.value for item in app.caption)
+    assert app.get("download_button")

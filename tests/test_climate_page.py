@@ -56,6 +56,11 @@ def test_climate_page_renders_full_analysis_with_mocked_weather():
     assert any("Supplier climate exposure summary" in header.value for header in app.subheader)
     assert app.get("deck_gl_json_chart")
 
+    app.switch_page("supplyshield/pages/suppliers.py").run()
+    assert not app.exception
+    # Every mocked day is hot and dry, so calculated exposure is 100 for all suppliers.
+    assert app.dataframe[0].value["climate_score"].eq(100).all()
+
 
 def test_climate_page_rejects_period_that_exceeds_request_budget():
     entrypoint = Path(__file__).resolve().parents[1] / "app.py"

@@ -1,39 +1,108 @@
 # SupplyShield
-Climate-Aware Supply Chain Risk Intelligence — independent four-week MVP.
 
-> Research prototype only. This project uses public climate data and synthetic procurement records. It is not TAB Gıda software, internal data, or an endorsed/deployed company solution.
+**What happens to your supply if one supplier goes down?** SupplyShield is a Streamlit prototype that scores supplier risk, measures supplier concentration, summarises historical climate exposure and simulates supplier disruptions.
 
-## Stack
-Python 3.12 · Streamlit · Pandas · NumPy · PyDeck · Requests
+I built it as an independent student project to practise turning a business question into tested, explainable analytics.
 
-## Windows PowerShell setup
+> **All supplier data is synthetic.** Weather data comes from the public Open-Meteo archive. This is not a company product, and the results say nothing about any real supplier.
+
+![Scenario simulator comparing delivered units and shortfall when a supplier becomes unavailable](docs/images/scenario.png)
+
+## Example
+
+The demo data has two flour suppliers: E covers 40% of demand, F covers 15%, and the remaining 45% is not recorded. If supplier E becomes unavailable, the simulator gives:
+
+| | Baseline | E down, no alternative | E down, F takes over |
+|---|---:|---:|---:|
+| Units delivered (of 100 demanded) | 55 | 15 | 55 |
+| Shortfall at recorded suppliers | 0 | 40 | 0 |
+| Observed concentration (HHI) | 1,825 | 225 | 3,025 |
+
+Moving the volume to F restores delivery, but leaves every recorded unit with one supplier. The HHI drop in the middle column is not an improvement: it falls only because less is delivered.
+
+## Features
+
+- **Supplier risk:** a transparent 0–100 score. Its climate input can come from real weather history.
+- **Concentration:** HHI, CR1 and CR3 for recorded suppliers. Full-portfolio HHI is withheld when the data does not cover 100% of supply.
+- **Climate intelligence:** historical temperature, rainfall, evapotranspiration and soil moisture, with completeness checks and an illustrative exposure score.
+- **Scenario simulator:** capacity loss, supplier outage and supplier switch, limited by the alternative supplier's spare capacity.
+- **Weight sensitivity:** shows which scores, ranks and risk levels change when the weights move.
+- **CSV export:** every download records the settings used and is labelled as synthetic.
+
+## Quick start
+
+Requires Python 3.12.
+
+```bash
+git clone https://github.com/ozcanfatih551/SupplyShield.git
+cd SupplyShield
+```
+
+Windows (PowerShell):
+
 ```powershell
 py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
+```
+
+macOS / Linux:
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+```
+
+Then:
+
+```bash
 python -m pip install -r requirements-dev.txt
-python -m streamlit run app.py --server.address=127.0.0.1
-```
-If activation is blocked:
-```powershell
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-.\.venv\Scripts\Activate.ps1
+python -m streamlit run app.py
 ```
 
-Runtime hosting installs use `requirements.txt`; `requirements-dev.txt` adds only test and lint tools.
+No API key is needed. Only the climate page uses the internet.
 
-## Tests
-```powershell
-pytest
-ruff check .
+Run the checks with `pytest` (110 tests) and `ruff check .`.
+
+## How the risk score works
+
+```text
+Risk = 0.35 × climate + 0.25 × concentration + 0.20 × lead time + 0.20 × substitution difficulty
 ```
 
-## Data integrity
-- Supplier names, commodities, procurement shares, capacities, lead times and risk inputs are synthetic.
-- Historical reanalysis weather is a climate-exposure proxy, not a direct measurement of crop yield, supplier performance or financial loss.
-- Record source, units, coordinates and retrieval date for public data.
-- Do not claim company savings, prevented losses, model accuracy or company endorsement without evidence.
-- The documented run command is local-only; public deployment is not approved. The Climate Intelligence page calls the public Open-Meteo historical archive with a 30-second timeout. A submission may request all six synthetic locations; the selected period plus its equal-length reference period is capped at 1,460 combined days, and cached responses are retained for six hours with a 12-entry limit. These controls reduce repeated and oversized requests but are not an application-level rate limit or access control.
+Each input runs from 0 to 100, and higher means riskier. The weights are my own assumptions and have not been calibrated against real outcomes.
 
-See `docs/PROJECT_CHARTER.md` and `docs/RESEARCH_AND_DATA_FOUNDATION.md`.
+To use real weather, load a period on the Climate intelligence page, then open Supplier risk. The climate input switches from a synthetic value to a score based on how often days were hot (35 °C or more) or dry (1 mm of rain or less). The other three inputs stay synthetic.
 
-Deployment preparation: see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). A private preview is the only prepared hosting mode; public hosting is not approved.
+With the demo data, moving any single weight by 10 percentage points changes no supplier's risk level. Only the two lowest-risk suppliers swap places. This tests the weights, not whether the score is right.
+
+## Design decisions
+
+- **Unknown stays unknown.** The unrecorded 45% of supply is never spread across known suppliers.
+- **Bad input fails loudly.** Missing, non-numeric or out-of-range risk inputs raise an error instead of being filled in.
+- **Missing weather is not zero.** Invalid observations are excluded, and a summary needs at least 80% valid days.
+
+## Limitations
+
+- Six synthetic suppliers are enough to demonstrate the logic, not to validate it.
+- The dry-day part of the climate score reaches its maximum once half the days are dry, so it cannot separate drier locations from each other. The app reports when this happens.
+- Component scores are supplied in the dataset rather than derived from raw fields such as lead time in days.
+- Historical weather is a proxy. It does not predict crop yield, supplier failure or financial loss.
+
+## Project structure
+
+```text
+app.py                     Streamlit entry point
+supplyshield/analytics/    Risk, concentration, climate and scenario logic
+supplyshield/data_sources/ Open-Meteo client and demo data loader
+supplyshield/pages/        User interface
+tests/                     Automated tests
+docs/                      Project charter and research notes
+```
+
+**Built with:** Python, Streamlit, pandas, NumPy, PyDeck, pytest, Ruff
+
+## Author and licence
+
+Fatih Özcan · [GitHub](https://github.com/ozcanfatih551)
+
+Code: [MIT](LICENSE). Weather data: [Open-Meteo](https://open-meteo.com/).

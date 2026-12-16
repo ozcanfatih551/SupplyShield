@@ -8,7 +8,7 @@ Streamlit Community Cloud is the simplest fit for this Streamlit portfolio proto
 
 ## Owner setup for a private preview
 
-1. Complete native Git status/diff review and choose the reviewed branch/repository. The current working tree is not clean; do not deploy directly from it.
+1. Review the Git status and diff, then choose the branch to deploy.
 2. Push the owner-approved release candidate to a private GitHub repository. This project task does not create or publish that repository.
 3. In Streamlit Community Cloud, create an app using the approved repository, branch, and root entry point `app.py`.
 4. In advanced settings, select Python 3.12.

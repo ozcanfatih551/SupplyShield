@@ -6,7 +6,7 @@
 
 ## Proje sınırı
 
-SupplyShield, TAB Gıda için geliştirilmiş veya şirketçe onaylanmış bir ürün değildir. TAB Gıda'nın iç tedarik, satın alma veya tedarikçi verilerine erişim yoktur. Bu projedeki tedarikçi, ürün, konum, pay, kapasite, teslim süresi ve skor kayıtları yalnızca sentetik gösterim verisidir.
+SupplyShield bağımsız bir öğrenci projesidir; hiçbir şirket için geliştirilmemiş, hiçbir şirketçe onaylanmamıştır ve şirket içi veri kullanmaz. Bu projedeki tedarikçi, ürün, konum, pay, kapasite, teslim süresi ve skor kayıtları yalnızca sentetik gösterim verisidir.
 
 Bu belgede dört bilgi sınıfı ayrı tutulur:
 
@@ -14,18 +14,8 @@ Bu belgede dört bilgi sınıfı ayrı tutulur:
 |---|---|---|
 | Kamuya açık olgu | Kaynağı ve dönem bilgisi bulunan, şirket veya düzenleyici tarafından yayımlanmış bilgi | KAP faaliyet raporunda bildirilen restoran sayısı |
 | Araştırma hipotezi | Kullanıcı görüşmesi veya başka kanıtla doğrulanması gereken ürün/problem varsayımı | İklim maruziyetiyle tedarikçi bağımlılığını birlikte görmenin karar incelemesine yardımcı olabileceği |
-| Proje varsayımı | Prototip davranışını tanımlamak için seçilmiş, TAB Gıda'ya atfedilmeyen yöntem veya eşik | Başlangıç risk ağırlıkları ve risk seviyesi eşikleri |
+| Proje varsayımı | Prototip davranışını tanımlamak için seçilmiş, gerçek bir şirkete atfedilmeyen yöntem veya eşik | Başlangıç risk ağırlıkları ve risk seviyesi eşikleri |
 | Sentetik gösterim verisi | Gerçek şirket ya da tedarikçi kaydı olmayan, demo amacıyla oluşturulmuş değer | CSV'deki SYN-001 ve benzeri satırlar |
-
-## Kamuya açık TAB Gıda bağlamı
-
-| Kamuya açık olgu | Kaynak / dönem | Bu proje açısından anlamı |
-|---|---|---|
-| 31 Aralık 2025 itibarıyla 2.030 restoran bildiriliyor; 1.137'si şirket, 893'ü franchise tarafından işletiliyor. | [KAP 2025 Faaliyet Raporu](https://www.kap.org.tr/tr/api/file/download/4028328c9c81f416019c9fe09dd8136f), 2025 dönem sonu | Şirketin operasyon ölçeğine dair bağlamdır. Bu sayı, tedarikçi veya tedarik bölgesi verisi sağlamaz. |
-| 2025 sürdürülebilirlik açıklamaları TSRS uyumlu raporlama kapsamında yayımlanmış; KAP özetinde su stresi, tedarik zinciri risk yönetimi ve iklim risklerinin önemlilik analizine ilişkin bölümlere atıf bulunuyor. | [KAP sürdürülebilirlik açıklamaları](https://kap.org.tr/tr/sustainability/4065-tab-gida-sanayi-ve-ticaret-a-s), 2025 raporlama dönemi | İklim ve tedarik zinciri şirketin kamuya açık sürdürülebilirlik raporlamasında ele alınan konulardır. Bu, SupplyShield ihtiyacını veya belirli bir operasyonel açığı kanıtlamaz. |
-| KAP özetinde şirketin Kapsam 3 raporlamasında muafiyetten yararlandığı belirtiliyor. | Aynı KAP sürdürülebilirlik açıklaması, 2025 | Bu prototip tedarik zinciri emisyonu, iklim etkisi veya tedarik kaynakları hakkında şirket verisi varmış gibi çıkarım yapmamalıdır. |
-
-Kaynaklar 20 Kasım 2026 tarihinde kontrol edildi. Şirket raporlarındaki açıklamalar, şirketin bildirdiği bilgileri doğrular; model girdileri veya ürün gereksinimleri olarak yorumlanmamalıdır.
 
 ## Araştırma hipotezleri
 
@@ -33,7 +23,7 @@ Kaynaklar 20 Kasım 2026 tarihinde kontrol edildi. Şirket raporlarındaki açı
 2. Alternatif kaynakların kapasite ve ikame zorluğu varsayımlarıyla kurulan senaryolar, modeldeki risk puanının nasıl değiştiğini göstermeye yardımcı olabilir.
 3. Bu görünümün gerçek bir satın alma veya süreklilik kararına katkısı, prototip kullanıcılarından alınacak geri bildirimle ayrıca doğrulanmalıdır.
 
-Bu hipotezler TAB Gıda'ya ait doğrulanmış ihtiyaçlar değildir. Demo çıktıları şirket performansı, ürün verimi, tedarikçi başarımı, kayıp veya tasarruf tahmini olarak sunulmayacaktır.
+Bu hipotezler doğrulanmış kullanıcı ihtiyaçları değildir. Demo çıktıları şirket performansı, ürün verimi, tedarikçi başarımı, kayıp veya tasarruf tahmini olarak sunulmayacaktır.
 
 ## Sentetik veri sözlüğü ve ilk inceleme
 
@@ -88,7 +78,7 @@ Veri kalite kontrolü eksik/boş kimlikleri, emtia içi yinelenen tedarikçi kim
 - Skor çıktısında kullanılan ağırlıklar ve bileşen puanları izlenebilir olmalıdır. Ağırlıklı toplam tek başına karar gerekçesi olarak sunulmamalıdır.
 - Eksik/uygunsuz satırı sessizce atlamak veya varsayılan puanla doldurmak yasaktır; kullanıcıya satırın neden skorlanamadığı açıkça gösterilmelidir.
 
-Bu kararlar prototipin veri kalitesi politikasıdır; gerçek tedarik verisinin nasıl tutulduğunu veya TAB Gıda'nın yöntemini tarif etmez. Uygulama ve testlere aktarım henüz yapılmamıştır.
+Bu kararlar prototipin veri kalitesi politikasıdır; gerçek bir şirketin tedarik verisini nasıl tuttuğunu tarif etmez. Skor, pay ve ağırlık doğrulamaları koda ve testlere aktarılmıştır.
 
 ## Gün 3 — İklim göstergesi ve kaynak metadatası
 
@@ -109,7 +99,7 @@ Kodda istenen `precipitation_sum` ve `et0_fao_evapotranspiration` günlük param
 
 İlk sürüm için haritalanabilir, açıklanabilir göstergeler olarak günlük maksimum sıcaklık, günlük toplam yağış ve günlük ET₀ seçilebilir. Bunlar tek başlarına “kuraklık”, “ürün kaybı” veya tedarik kesintisi ölçüsü değildir. Sıcaklık/yağış uç değerleri ya da ET₀ normalleri daha sonra tanımlanırsa, referans dönemi, mevsimsellik, eşik kaynağı ve toplulaştırma yöntemi ayrıca belgelenmelidir. İlk entegrasyon göstergeleri bileşen risk puanına otomatik dönüştürmemelidir.
 
-`suppliers_synthetic.csv` koordinatları sentetik gösterim değerleridir. Bu noktalarda alınacak hava verisi de yalnızca demo amaçlı sentetik konumlara bağlı çevresel bağlamdır; gerçek tedarikçi kaynağı veya TAB Gıda lokasyonu değildir.
+`suppliers_synthetic.csv` koordinatları sentetik gösterim değerleridir. Bu noktalarda alınacak hava verisi de yalnızca demo amaçlı sentetik konumlara bağlı çevresel bağlamdır; gerçek tedarikçi lokasyonu değildir.
 
 ### Her veri alımıyla saklanacak metadata
 
@@ -139,7 +129,7 @@ Başlangıç modeli aşağıdaki bileşenleri 0–100 aralığında bekliyor:
 
 `Risk = 0.35 × iklim + 0.25 × yoğunlaşma + 0.20 × teslim süresi + 0.20 × ikame zorluğu`
 
-Risk seviyeleri: 0–29 Düşük, 30–49 Orta, 50–74 Yüksek, 75–100 Kritik. Ağırlıklar ve seviyeler yalnızca gösterim için seçilmiş proje varsayımlarıdır; TAB Gıda'nın yaklaşımı değildir.
+Risk seviyeleri: 0–29 Düşük, 30–49 Orta, 50–74 Yüksek, 75–100 Kritik. Ağırlıklar ve seviyeler yalnızca gösterim için seçilmiş proje varsayımlarıdır.
 
 İklim verisi maruziyet göstergesidir. Open-Meteo tarihsel hava servisi yeniden analiz verisi sunar; göstergeler ürün verimi, tedarikçi performansı, finansal kayıp veya gerçekleşmiş operasyonel kesinti ölçümü olarak etiketlenmemelidir. Kaynak: [Open-Meteo Historical Weather API](https://open-meteo.com/en/docs/historical-weather-api).
 
@@ -193,7 +183,7 @@ Yüksek HHI, kayıtlı payların daha az sayıda/büyük tedarikçide toplandı�
 
 Göstergeler tedarikçi kapasitesi, ikame edilebilirlik, ortak alt tedarikçiler, coğrafi/iklimsel korelasyon, kalite, teslimat performansı, fiyat, sözleşme koşulları ya da gelecekteki kesinti olasılığını ölçmez. Payda ve dönem de doğrulanmadan paylar ekonomik veya fiziksel hacim olarak yorumlanamaz. Sonuçlar karar desteği girdisi olarak insan incelemesi gerektirir.
 
-Bu göstergeler TAB Gıda'nın gerçek verileri veya şirketin kullandığı model değildir. Projede mevcut bütün tedarikçi ve pay verileri sentetiktir; proje bağımsız bir portföy prototipidir.
+Projede mevcut bütün tedarikçi ve pay verileri sentetiktir; proje bağımsız bir portföy prototipidir.
 
 ## Faz 3 — İklim zekâsı ve maruziyet modeli
 
@@ -224,7 +214,7 @@ Bu sürümde klimatolojik anomali veya uzun dönem yüzdelik normali üretilmez.
 
 ### İklim maruziyet skoru — proje varsayımı
 
-Skor genel tedarikçi risk skorundan ayrıdır ve mevcut risk motorunun ağırlıklarına/formülüne bağlanmaz. İlk gösterim için iki açıklanabilir bileşen eşit ağırlıkla birleştirilir:
+Skor, Faz 5'te açıklandığı gibi tedarikçi risk skorunun iklim girdisi olarak seçilebilir; risk ağırlıklarını ve formülü değiştirmez. İki açıklanabilir bileşen eşit ağırlıkla birleştirilir:
 
 1. **Sıcak gün oranı:** günlük maksimum sıcaklığı yapılandırılabilir 35 °C eşiğine eşit veya yüksek günlerin geçerli sıcaklık gözlemlerine oranı. Oran, varsayılan olarak %20'de 100'e ulaşacak biçimde doğrusal normalize edilir ve 100'de sınırlandırılır.
 2. **Düşük yağışlı gün oranı:** günlük yağışı yapılandırılabilir 1 mm eşiğine eşit veya düşük günlerin geçerli yağış gözlemlerine oranı. Oran, varsayılan olarak %50'de 100'e ulaşacak biçimde doğrusal normalize edilir ve 100'de sınırlandırılır.
@@ -240,7 +230,7 @@ Skor yalnızca ilgili sentetik koordinat için seçilen tarih aralığındaki s�
 - **Proje varsayımları:** %80 tamlık eşiği, eşik değerleri, doğrusal normalizasyon ve 0,5/0,5 geçici skor ağırlıkları.
 - **Analitik çıktılar:** Dönem ortalamaları, tarihsel eğimler ve maruziyet skorları bu girdilerden hesaplanan açıklayıcı prototip çıktılarıdır.
 
-Harita yalnızca sentetik CSV'deki koordinatları kullanır ve gösterge durumunu bu prototip skorundan renklendirir. Harita gerçek TAB Gıda tedarik noktalarını göstermez. Bu iklim zekâsı modülü TAB Gıda'nın gerçek verilerini veya şirketin kullandığı modeli içermez; proje bağımsız bir araştırma prototipidir.
+Harita yalnızca sentetik CSV'deki koordinatları kullanır ve gösterge durumunu bu prototip skorundan renklendirir. Harita gerçek tedarik noktalarını göstermez.
 
 ## Faz 4 — Senaryo Simülatörü
 
@@ -270,4 +260,20 @@ Temel durum ve senaryo sonuçlarını karşılaştırmak; varsayılan kapasite k
 
 Model gerçek tedarikçi kapasitesini, stok tamponlarını, talep değişkenliğini, alternatif kaynağın yeterliliğini, sözleşme kısıtlarını, kaliteyi, fiyatı, taşıma rotalarını, alt kademe bağımlılıklarını, korelasyonlu kesintileri, toparlanma süresini veya finansal sonuçları ölçmez. Aktarım kuralı, aynı emtia için kaydedilmiş tedarikçilerin uyumlu olduğunu varsayar. Kapasite ölçeği, operasyonel kullanımdan önce doğrulanması gereken açık bir prototip varsayımıdır.
 
-Bu çıktılar TAB Gıda'nın gerçek verileri veya şirketin kullandığı model değildir. Projedeki tüm tedarikçi ve satın alma kayıtları sentetiktir; simülatör bağımsız bir araştırma prototipidir.
+Projedeki tüm tedarikçi ve satın alma kayıtları sentetiktir; simülatör bağımsız bir araştırma prototipidir.
+
+## Faz 5 — İklim bağlantısı, duyarlılık analizi ve dışa aktarma
+
+### İklim verisinin risk skoruna bağlanması
+
+İklim sayfasında bir dönem yüklendiğinde hesaplanan `climate_exposure_score`, Tedarikçi riski sayfasında `climate_score` girdisinin yerine kullanılabilir. Formül ve ağırlıklar değişmez; diğer üç bileşen sentetik kalır. İklim skoru hesaplanamayan tedarikçi sentetik değerle doldurulmaz, puanlanmaz ve arayüzde listelenir. Bir yıldan kısa dönemlerde skor seçilen mevsimi yansıtacağı için uyarı gösterilir.
+
+**Bilinen sınır:** Kuru gün bileşeni, günlerin %50'si kuru olduğunda 100 puana ulaşır. Bu eşiği aşan bütün konumlar aynı puanı alır ve bileşen onları ayırt edemez. Arayüz bu durumu bildirir. Eşiğin yeniden ayarlanması gerçek veriyle yapılacak ayrı bir karardır.
+
+### Ağırlık duyarlılığı
+
+Her ağırlık sırayla seçilen puan kadar artırılır ve azaltılır; diğer ağırlıklar toplam %100 kalacak şekilde orantılı ölçeklenir. Varsayılan durumla birlikte dokuz senaryoda en düşük/en yüksek skor, sıra aralığı ve risk seviyesinin değişip değişmediği raporlanır. Analiz ağırlık varsayımlarına bağımlılığı ölçer; skorun doğruluğunu kanıtlamaz.
+
+### Dışa aktarma
+
+Risk skorları, iklim maruziyeti ve senaryo karşılaştırması CSV olarak indirilebilir. Her satır kullanılan ayarları ve sentetik veri uyarısını taşır.

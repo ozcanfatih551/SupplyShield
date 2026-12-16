@@ -8,7 +8,7 @@ def render():
     st.title("SupplyShield")
     st.caption("Independent research prototype · Synthetic procurement data")
     st.warning(
-        "Demonstration only. Supplier and procurement attributes are synthetic, not TAB Gida internal data. "
+        "Demonstration only. Supplier and procurement attributes are synthetic; no real company is represented. "
         "Each commodity has 55% recorded share; the remaining 45% is unknown and is not allocated.",
         title="Synthetic data and coverage",
     )
@@ -18,3 +18,6 @@ def render():
     b.metric("Demo commodities", scored["commodity"].nunique())
     c.metric("Average modelled risk", f'{scored["risk_score"].mean():.1f}/100')
     st.dataframe(scored[["supplier_name", "commodity", "region", "risk_score", "risk_level"]], width="stretch", hide_index=True)
+    st.caption(
+        "This overview uses the synthetic climate input. The Supplier risk page can use real weather history instead."
+    )

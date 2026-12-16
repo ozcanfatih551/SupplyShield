@@ -10,6 +10,7 @@ from supplyshield.analytics.scenario_simulator import (
     simulate_supplier_scenario,
 )
 from supplyshield.data_sources.open_meteo import load_synthetic_suppliers
+from supplyshield.pages.export import to_labelled_csv
 
 
 def _supplier_label(suppliers: pd.DataFrame, supplier_id: str) -> str:
@@ -36,7 +37,7 @@ def render() -> None:
     )
     st.warning(
         "Supplier names, procurement shares, capacity indices, lead times and locations are synthetic. "
-        "This simulator does not estimate actual TAB Gida operations, losses or savings.",
+        "This simulator does not estimate any real company's operations, losses or savings.",
         title="Research prototype",
     )
 
@@ -173,7 +174,7 @@ def render() -> None:
     baseline, scenario = result["baseline"], result["scenario"]
     st.subheader("Baseline and scenario comparison")
     delivered_delta = result["difference"]["delivered_units"]
-    unmet_delta = result["difference"]["unmet_demand_units"]
+    unmet_delta = result["difference"]["modeled_unmet_demand_units"]
     with st.container(horizontal=True):
         st.metric(
             "Baseline delivered",
@@ -187,14 +188,15 @@ def render() -> None:
             border=True,
         )
         st.metric(
-            "Baseline unmet demand",
-            _format_value(baseline["unmet_demand_units"], "synthetic units"),
+            "Baseline shortfall",
+            _format_value(baseline["modeled_unmet_demand_units"], "synthetic units"),
             border=True,
         )
         st.metric(
-            "Scenario unmet demand",
-            _format_value(scenario["unmet_demand_units"], "synthetic units"),
+            "Scenario shortfall",
+            _format_value(scenario["modeled_unmet_demand_units"], "synthetic units"),
             f"{unmet_delta:+.1f}",
+            delta_color="inverse",
             border=True,
         )
         st.metric(
@@ -205,8 +207,13 @@ def render() -> None:
                 if pd.notna(result["difference"]["weighted_avg_lead_time_days"])
                 else None
             ),
+            delta_color="inverse",
             border=True,
         )
+    st.caption(
+        f"Shortfall covers recorded suppliers only. A further {scenario['unmodeled_demand_units']:.1f} units of demand "
+        "have no recorded supplier, so whether they are delivered is unknown."
+    )
     st.dataframe(
         result["comparison"],
         hide_index=True,
@@ -215,15 +222,33 @@ def render() -> None:
 
     chart = pd.DataFrame(
         {
-            "Baseline": [baseline["delivered_units"], baseline["unmet_demand_units"]],
-            "Scenario": [scenario["delivered_units"], scenario["unmet_demand_units"]],
+            "Baseline": [baseline["delivered_units"], baseline["modeled_unmet_demand_units"]],
+            "Scenario": [scenario["delivered_units"], scenario["modeled_unmet_demand_units"]],
         },
-        index=["Delivered demand", "Unmet demand"],
+        index=["Delivered", "Shortfall"],
     )
     st.bar_chart(
         chart,
         y_label="Synthetic demand units",
-        alt="Baseline versus scenario delivered and unmet demand",
+        stack=False,
+        alt="Baseline versus scenario delivered units and shortfall",
+    )
+
+    run_settings = {
+        "scenario": result["scenario_label"],
+        "commodity": result["commodity"],
+        "affected_supplier_id": result["affected_supplier_id"],
+        "alternative_supplier_id": result["alternative_supplier_id"] or "none",
+        "capacity_loss_pct": result["capacity_loss_pct"],
+    }
+    st.download_button(
+        "Download comparison (CSV)",
+        to_labelled_csv(
+            result["comparison"].rename(columns={"scenario": "scenario_value"}), **run_settings
+        ),
+        file_name="supplyshield_scenario_comparison.csv",
+        mime="text/csv",
+        key="download_scenario",
     )
 
     st.subheader("Observed supplier concentration")

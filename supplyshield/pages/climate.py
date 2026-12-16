@@ -20,6 +20,7 @@ from supplyshield.data_sources.open_meteo import (
     fetch_historical_weather,
     load_synthetic_suppliers,
 )
+from supplyshield.pages.export import to_labelled_csv
 
 
 @st.cache_data(ttl=21_600, max_entries=12)
@@ -94,7 +95,7 @@ def render() -> None:
     st.caption("Historical climate indicators for synthetic supplier locations")
     st.warning(
         "Supplier identities, regions, and coordinates are synthetic demonstration data, "
-        "not TAB Gıda locations. Open-Meteo reanalysis is an environmental proxy, not a "
+        "not real company locations. Open-Meteo reanalysis is an environmental proxy, not a "
         "measure of crop yield, supplier performance, disruption, or financial loss.",
         title="Research prototype",
     )
@@ -143,6 +144,7 @@ def render() -> None:
             st.error("The selected period must leave an equal-length reference period beginning in 1940 or later.")
             return
         request_start = reference_start
+        st.session_state.pop("climate_link", None)
         with st.spinner("Retrieving historical climate data for the synthetic locations…"):
             weather, errors = _load_portfolio_weather(suppliers, request_start, selected_end)
         st.session_state["climate_analysis"] = {
@@ -207,6 +209,14 @@ def render() -> None:
     reference_scores = calculate_climate_exposure_scores(
         weather, suppliers, reference_start, reference_end, min_completeness_pct=80.0
     )
+
+    st.session_state["climate_link"] = {
+        "scores": scores,
+        "start": start,
+        "end": end,
+        "days": (date.fromisoformat(end) - date.fromisoformat(start)).days + 1,
+    }
+    st.success("These exposure scores can now be used on the Supplier risk page.")
 
     st.subheader("Historical indicators")
     st.caption(f"Selected synthetic supplier: {selected['supplier_name']} · {selected['commodity']} · {selected['region']}")
@@ -290,8 +300,25 @@ def render() -> None:
         hide_index=True, alt="Climate exposure score and its hot-day and dry-day contributions by synthetic supplier",
     )
 
+    at_cap = int(scores["dry_day_component"].ge(100).sum())
+    if at_cap:
+        st.info(
+            f"The dry-day component is at its 100-point maximum for {at_cap} of {len(scores)} locations. "
+            "It cannot separate those locations from each other, so differences come from hot days.",
+            title="Dry-day component at maximum",
+        )
+    st.download_button(
+        "Download climate exposure (CSV)",
+        to_labelled_csv(
+            scores, period_start=start, period_end=end, weather_source="Open-Meteo Historical Weather API"
+        ),
+        file_name="supplyshield_climate_exposure.csv",
+        mime="text/csv",
+        key="download_climate",
+    )
+
     st.subheader("Synthetic supplier map")
-    st.caption("Coordinates come only from the synthetic demo CSV. They do not represent TAB Gıda supplier locations.")
+    st.caption("Coordinates come only from the synthetic demo CSV. They do not represent real supplier locations.")
     _render_map(suppliers, scores)
 
     st.subheader("Source and methodology")
