@@ -1,30 +1,40 @@
 # Deployment guide
 
-**Current status:** prepared for a **private preview only**. Public hosting is not approved.
+**Current status:** approved by the owner for a **public demo** with synthetic data only (26 December 2026).
 
 ## Selected target
 
-Streamlit Community Cloud is the simplest fit for this Streamlit portfolio prototype. It supports a private app sourced from a private GitHub repository, Python version selection, and invite-based viewers. Its current service is free, with shared resource limits and platform terms that should be checked at deployment time. See the [deployment guide](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy), [private app sharing](https://docs.streamlit.io/deploy/streamlit-community-cloud/share-your-app), [dependency guide](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/app-dependencies), and [resource guidance](https://docs.streamlit.io/deploy/streamlit-community-cloud/manage-your-app).
+Streamlit Community Cloud is the simplest fit for this Streamlit portfolio prototype. It deploys directly from GitHub and lets the owner choose the Python version. Its current service is free, with shared resource limits and platform terms that should be checked at deployment time. See the [deployment guide](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy), [dependency guide](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/app-dependencies), and [resource guidance](https://docs.streamlit.io/deploy/streamlit-community-cloud/manage-your-app).
 
-## Owner setup for a private preview
+## Public demo setup
 
-1. Review the Git status and diff, then choose the branch to deploy.
-2. Push the owner-approved release candidate to a private GitHub repository. This project task does not create or publish that repository.
-3. In Streamlit Community Cloud, create an app using the approved repository, branch, and root entry point `app.py`.
-4. In advanced settings, select Python 3.12.
-5. Keep app visibility private and invite only intended reviewers. Private app viewers must sign in. Streamlit documents that a private app viewer also has access to analytics for public apps in that workspace; review that consequence before inviting anyone.
-6. The current application requires no API key, environment variable, or Streamlit secret. Leave the secrets field empty. Do not add `.streamlit/secrets.toml` for Open-Meteo.
-7. Confirm the deployment build succeeds, then check `https://<app-subdomain>.streamlit.app/_stcore/health` returns `ok`. Visit Overview, Climate Intelligence, Supplier Risk, and Scenario Simulator. Do not submit the climate form unless verifying external API behavior is intended.
+1. Push the reviewed code to the `main` branch on GitHub.
+2. In Streamlit Community Cloud, create an app from this repository, branch `main`, entry point `app.py`.
+3. In advanced settings, select Python 3.12. Changing it later means deleting and redeploying the app.
+4. Leave the secrets field empty. The app needs no API key.
+5. When the build finishes, open Overview, Climate intelligence, Supplier risk and Scenario simulator. Load the climate page once with the default dates to confirm that the weather API works from the host.
 
-## Security boundary
+## Abuse control
 
-The app has a 30-second HTTP timeout, a combined selected/reference climate request cap of 1,460 days, and a six-hour cache limited to 12 entries. A climate submission still makes sequential requests for up to six synthetic locations. These controls reduce oversized and repeated requests; they are **not** authentication or a per-user/global rate limit.
+The climate page is the only part that calls an outside service. It is protected by:
 
-Do not change visibility to public until the owner has selected and verified an access and abuse-control design that protects the app itself (identity/access control plus request/resource limiting and monitoring). No application-level login, global limiter, reverse proxy, or provider-specific public-security policy is included in this candidate. No real supplier data or locations may be entered.
+- a daily allowance of 4,800 estimated Open-Meteo calls, shared by all visitors and reset at 00:00 UTC. This is about 10 uncached one-year analyses a day;
+- a six-hour cache, so repeated requests for the same dates usually cost nothing;
+- a limit of 1,460 days on the selected and reference periods together, and a 30-second timeout.
+
+Known gaps:
+
+- There is no login or per-visitor limit. One visitor can use up the whole daily allowance.
+- The count is kept in memory and returns to zero when the app restarts.
+- Call costs are estimates, because Open-Meteo does not publish an exact formula.
+- Open-Meteo also allows only 600 calls a minute. A very long period can exceed this, and some locations may then fail to load.
+- Open-Meteo applies limits per IP address. Other apps on the same host may share that address and use up its quota.
+
+Open-Meteo's free tier is for non-commercial use. Do not add real supplier data or locations to this public version. Review access control again before adding file uploads.
 
 ## Rollback
 
-Keep the preview private until the owner accepts the build. If a deployed revision fails, use the hosting workspace to stop or delete the app, or restore the previously reviewed source revision through the owner's GitHub workflow and redeploy it. Verify the health endpoint and all pages after rollback. Keep no secrets in source control; none are required by the current app.
+If a deployed revision fails, use the hosting workspace to stop or delete the app, or restore the previously reviewed source revision through the owner's GitHub workflow and redeploy it. Verify the health endpoint and all pages after rollback. Keep no secrets in source control; none are required by the current app.
 
 ## Reproducible local setup
 

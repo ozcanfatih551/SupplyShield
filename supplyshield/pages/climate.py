@@ -14,6 +14,7 @@ from supplyshield.analytics.climate_exposure import (
     summarize_climate_by_season,
     summarize_historical_indicators,
 )
+from supplyshield.data_sources import request_budget
 from supplyshield.data_sources.open_meteo import (
     MAX_REQUEST_DAYS,
     WeatherDataError,
@@ -25,7 +26,11 @@ from supplyshield.pages.export import to_labelled_csv
 
 @st.cache_data(ttl=21_600, max_entries=12)
 def _fetch_weather_cached(latitude: float, longitude: float, start: str, end: str) -> pd.DataFrame:
-    """Cache an API response for six hours by coordinate and date range."""
+    """Cache an API response for six hours by coordinate and date range.
+
+    Streamlit runs this body only on a cache miss, so cached results are free.
+    """
+    request_budget.CLIMATE_BUDGET.spend(request_budget.estimate_api_calls(start, end))
     return fetch_historical_weather(latitude, longitude, start, end)
 
 
@@ -144,9 +149,18 @@ def render() -> None:
             st.error("The selected period must leave an equal-length reference period beginning in 1940 or later.")
             return
         request_start = reference_start
+        try:
+            with st.spinner("Retrieving historical climate data for the synthetic locations…"):
+                weather, errors = _load_portfolio_weather(suppliers, request_start, selected_end)
+        except request_budget.DailyLimitReached:
+            st.warning(
+                "This demo has reached its shared daily limit for new weather data. "
+                "Try a shorter period, or come back after 00:00 UTC. "
+                "The other pages still work.",
+                title="Daily weather limit reached",
+            )
+            return
         st.session_state.pop("climate_link", None)
-        with st.spinner("Retrieving historical climate data for the synthetic locations…"):
-            weather, errors = _load_portfolio_weather(suppliers, request_start, selected_end)
         st.session_state["climate_analysis"] = {
             "weather": weather,
             "errors": errors,

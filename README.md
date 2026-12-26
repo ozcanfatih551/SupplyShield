@@ -61,7 +61,7 @@ python -m streamlit run app.py
 
 No API key is needed. Only the climate page uses the internet.
 
-Run the checks with `pytest` (110 tests) and `ruff check .`.
+Run the checks with `pytest` (116 tests) and `ruff check .`.
 
 ## How the risk score works
 
@@ -80,6 +80,7 @@ With the demo data, moving any single weight by 10 percentage points changes no 
 - **Unknown stays unknown.** The unrecorded 45% of supply is never spread across known suppliers.
 - **Bad input fails loudly.** Missing, non-numeric or out-of-range risk inputs raise an error instead of being filled in.
 - **Missing weather is not zero.** Invalid observations are excluded, and a summary needs at least 80% valid days.
+- **The public demo has a shared daily limit.** New weather requests stop before they reach Open-Meteo's free quota. Cached results and the other pages keep working.
 
 ## Limitations
 
